@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+build/
+ffmpeg.dll
+*.exe
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

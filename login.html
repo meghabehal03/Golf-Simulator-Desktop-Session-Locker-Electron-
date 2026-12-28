@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      width: 100vw;
+      background-image: url('grass.jpg'); /* Your background */
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-container {
+      text-align: center;
+      position: relative;
+      z-index: 10000;
+      background-color: rgba(0, 0, 0, 0.8);
+      padding: 30px;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.7);
+     z-index: 99999;
+    }
+
+    #pin-input {
+      padding: 15px;
+      font-size: 24px;
+      width: 250px;
+      margin: 20px 0;
+      background-color: #222;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px 25px;
+      font-size: 20px;
+      background-color: #333;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 8px;
+      margin-top: 10px;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #555;
+    }
+
+    p {
+      color: red;
+      font-size: 16px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .key {
+      background-color: #444;
+      padding: 20px;
+      font-size: 24px;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .key:hover {
+      background-color: #666;
+    }
+
+    #close-keypad {
+      background-color: #e53935;
+    }
+
+    .error-msg {
+      color: red;
+      display: none;
+      font-size: 18px;
+    }
+
+    #overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 99998;
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay"></div>
+
+  <div class="login-container">
+    <h1 style="color: white;">Login</h1>
+    <input id="pin-input" type="text" placeholder="Enter PIN" readonly />
+
+    <div class="keypad">
+      <button class="key" id="key-1">1</button>
+      <button class="key" id="key-2">2</button>
+      <button class="key" id="key-3">3</button>
+      <button class="key" id="key-4">4</button>
+      <button class="key" id="key-5">5</button>
+      <button class="key" id="key-6">6</button>
+      <button class="key" id="key-7">7</button>
+      <button class="key" id="key-8">8</button>
+      <button class="key" id="key-9">9</button>
+      <button class="key" id="key-0">0</button>
+      <button class="key" id="clear">Clear</button>
+      <button class="key" id="close-keypad" disabled>Close</button>
+    </div>
+
+    <button id="login-btn">Login</button>
+    <p id="error-msg" class="error-msg">Invalid PIN</p>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    const pinInput = document.getElementById('pin-input');
+    const loginBtn = document.getElementById('login-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const overlay = document.getElementById('overlay');
+
+    const keys = document.querySelectorAll('.key');
+
+    keys.forEach(key => {
+      key.addEventListener('click', (e) => {
+        const value = e.target.textContent;
+
+        if (value === 'Clear') {
+          pinInput.value = '';
+        } else if (value === 'Close') {
+          document.querySelector('.login-container').style.display = 'none';
+          overlay.style.display = 'none';
+        } else {
+          pinInput.value += value;
+        }
+      });
+    });
+
+    loginBtn.addEventListener('click', () => {
+      const pin = pinInput.value.trim();
+
+      if (pin) {
+        ipcRenderer.send('login', pin);
+      } else {
+        errorMsg.style.display = 'block';
+      }
+    });
+
+    ipcRenderer.on('login-success', () => {
+      document.querySelector('.login-container').style.display = 'none';
+      overlay.style.display = 'none';
+    });
+
+    ipcRenderer.on('login-failed', (event, message) => {
+      errorMsg.textContent = message;
+      errorMsg.style.display = 'block';
+    });
+
+    window.onload = function() {
+      document.querySelector('.login-container').style.display = 'flex';
+      overlay.style.display = 'block';
+    };
+  </script>
+</body>
+</html>

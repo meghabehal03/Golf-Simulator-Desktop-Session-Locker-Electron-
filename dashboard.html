@@ -1,0 +1,58 @@
+
+
+// dashboard.html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Activity Monitor</title>
+  <style>
+    body {
+      padding: 20px;
+      background-color: #34495e;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    #activities {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      padding: 15px;
+      border-radius: 5px;
+    }
+    .log-entry {
+      margin: 10px 0;
+      padding: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>System Activity Monitor</h1>
+  <div id="activities"></div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    
+    function addActivity(text) {
+      const activities = document.getElementById('activities');
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.textContent = `${new Date().toLocaleTimeString()}: ${text}`;
+      activities.insertBefore(entry, activities.firstChild);
+    }
+
+    ipcRenderer.on('activity-update', (event, data) => {
+      addActivity(data.title);
+    });
+
+    // Track mouse movement
+    document.addEventListener('mousemove', () => {
+      addActivity('Mouse movement detected');
+    });
+
+    // Track keyboard input
+    document.addEventListener('keydown', () => {
+      addActivity('Keyboard activity detected');
+    });
+  </script>
+</body>
+</html>
